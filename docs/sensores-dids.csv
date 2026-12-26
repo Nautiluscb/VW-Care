@@ -1,0 +1,69 @@
+Sensor,Modulo,Pedido,Escala,Unidade,Estado_DFLA,Raw_referencia,Fonte,Licenca_nota
+Sessão estendida,7E0,1003+3E00,-,-,PROVADO,5003001E01E0 20/12,Relay carro Rafael,facto protocolo
+Fuligem calculada,7E0,22114F,u16/100,g,PROVADO,"1407=14,07g VAG 25/12; 1085=10,85g",VAG DPF lite + log carro,facto; CSV externo trocado rejeitado
+Km desde regeneração,7E0,221156,u32 m/1000,km,PROVADO,"234km VAG 25/12; 87259m=87,3km 20/12",OBDb Sharan + carro,CC BY-SA 4.0 atribuição
+Fuligem medida,7E0,22114E,s16/100,g,PLAUSÍVEL,"2080=20,80g vs calc14,63g 20/12",OBDb + carro,CC BY-SA
+Pressão diferencial,7E0,2214F5,raw hPa/10,kPa,PLAUSIVEL EM CARGA por fechar,"78-125=7,8-12,5kPa carga 26/12; 17=1,7 ralenti",OBDb + carro,por fechar em carga
+Cinzas volume,7E0,221153,s16/100,L,PLAUSÍVEL,"16=0,16L vs CarScanner0,15L",OBDb + CarScanner,CC BY-SA
+Cinzas massa,7E0,22178C,raw/10,g,PLAUSÍVEL,"654=65,4g; /80g=82% vigiar nao fim de vida (26/12)",carro,por fechar
+Cinzas limite,7E0,221793,raw/100,g,PLAUSÍVEL,8000=80g,OBDb + carro,CC BY-SA
+EGT entrada,7E0,2211B2,(raw-2731)/10,°C,PLAUSIVEL EM CARGA por fechar,5605-5932=287-320C carga 26/12,OBDb + carro,CC BY-SA
+EGT saída,7E0,2210F9,(raw-2731)/10,°C,PLAUSÍVEL,"3916=118,5°C 20/12",OBDb + carro,CC BY-SA
+EGT superfície,7E0,221044,(raw-2731)/10,°C,PLAUSÍVEL,"4015=128,4°C 20/12",OBDb + carro,sessão1003
+Pós-injeção,7E0,22163B/22167D,raw/100,mg/str?,PLAUSÍVEL,0 sem regen,OBDb/v-cu factos,v-cu CC BY-NC-SA não copiar código
+Tempo desde regen,7E0,22115E,u32/60 ou bytesC/D/60,min,CANDIDATO,16098 raw 20/12,OBDb/candidato,não é duração
+Duração regen,7E0,221347,raw,min,CANDIDATO,0 sem regen,app/log,por confirmar regen real
+AdBlue litros,7E0,221A6C,u16/500,L,PROVADO,"5625=11,25L 26/12; % PID85 a parte sem misturar",OBDb + quadrante,sessão1003
+AdBlue % direto,7DF,0185 byteF,byte*100/255,%,PLAUSÍVEL,"169=66,27% CarScanner; 62% 25/12",J1979 + CarScanner,"contradiz litros/17=66,5% a 11,3L"
+AdBlue autonomia DID,7E0,2229B1,u32/20?,km,SEM LEITURA; estimativa litrosx680,"11,25Lx680=7650 vs quadrante 7500km 26/12",OBDb candidato,estimativa proposta 680km/L
+AdBlue caudal,7DF,0185 u16,raw/200,L/h,PLAUSÍVEL,"0,04L/h CarScanner",J1979,
+Óleo temp,7E0,2211BE,(raw-2731)/10,°C,PROVADO,"3397=66,6;3404=67,3 vs quadrante67",carro Relay+quadrante,F45C rejeitado
+Ambiente,7DF,0146,byte-40,°C,PROVADO,"52=12 vs12,0 quadrante",J1979+quadrante,
+Autonomia gasóleo,7E0,22100C,raw/10,km,PROVADO,7100=710km quadrante,carro,"OBDb diz nível/100L: conflito, carro manda"
+Nível gasóleo,-,-,-,L/%,SEM DID PROVADO,—,carro,1008/2206/24FC/14B4 NRC31; PID2F NO DATA
+RPM,7DF,010C,u16/4,rpm,PROVADO,3328=832rpm,J1979,
+Velocidade,7DF,010D,byte,km/h,PROVADO,,J1979,
+Líquido,7DF,0105,byte-40,°C,PROVADO,105=65°C,J1979,
+MAF,7DF,0110,u16/100,g/s,PROVADO,"9,52g/s ralenti",J1979,caudal estimado AFR
+MAP,7DF,010B,byte,kPa,PROVADO,98kPa,J1979,
+Rail,7DF,0123,u16*10,kPa,PROVADO,32420kPa=324bar,J1979/CarScanner,
+Caudal combustível PID,7DF,015E,u16/20,L/h,CANDIDATO,"16=0,8L/h teste parser",J1979,confirmar declarado DFLA
+Caudal DID (principal),7E0,22111A,raw/100 L/h,L/h,ADOTADO PRINCIPAL 3.0.11,"870=8,7L/h a ~123km/h=7,07L/100 vs media quadrante 7,0 (26/12); 72=0,72 ralenti",OBDb CC BY-SA + carro 26/12,validado em carga
+Quantidade injeção,7E0,221139,s16/100,mg/str,CANDIDATO SÓ LOG,"640=6,40@832rpm",OBDb,nerdobd2 conceito KW1281 rejeitado
+Binário,7E0,221047,s16/10,Nm,CANDIDATO FORTE 3.0.11,91-213Nm carga 26/12; 38-41 ralenti,carro,cruzar carga; ref DFLA340Nm
+Binário PID62/63,7DF,0162/0163,(A-125)% / Nm,%,REJEITADO NO DATA blacklist sessao 3.0.11,NO DATA 20/12,J1979,
+Binário outros,7E0,221010/22002/22155A,s16/10 ou /32,Nm,REJEITADO NRC31,NRC31 20/12,OBDb conflito carro,
+EGT standard,7DF,0178,u16/10-40,°C,PLAUSÍVEL,"CarScanner 20/114/96,5/84,8°C",J1979/CarScanner,esconder -40 inválido
+NOx,7DF,0183,u16,ppm,PLAUSÍVEL,65535 inválido esconder,J1979/CarScanner,
+EGR,7DF,0169,% / erro%,%,PLAUSÍVEL,"A30,59 erro0; B20,78 erro-1,56",J1979/CarScanner,1440 UDS rejeitado
+Erros,7DF,03/07/0A,DTC J2012,-,PROVADO SÓ-LEITURA,4300/4700=sem erros,J1979 + OpenVAG MIT conceito,nunca 04 apagar
+Odómetro PID,7DF,01A6,u32/10,km,CANDIDATO NÃO DECLARADO,bitmap sem A6,J1979,proposta tentar1x raw log
+Odómetro motor,7E0,22108C,u32,km,CANDIDATO SEM PROVA,sem leitura coerente,OBDb Sharan,CC BY-SA; suporte2014
+Odómetro motor alt,7E0,2210A2,u32/1000,km,CANDIDATO SEM PROVA,sem leitura coerente,OBDb,só log isolado
+Odómetro motor 100E,7E0,22100E,u32?,km,REJEITADO/NÃO PROMOVIDO,0x01DA não fecha181029,carro,só raw log
+Odómetro 295A/295B,7E0,22295A/22295B,ambíguo,km,SÓ LOG,sem prova,candidato,não promover
+Odómetro F4A6,7E0,22F4A6,PID A6 encapsulado?,km,HIPÓTESE SÓ LOG,sem raw,padrão F4xx,proposta sondagem
+Odómetro quadrante,714,2222B8,u32/1000,km,CANDIDATO MUDO,714 NO DATA,OBDb,TP2.0 provável
+Odómetro quadrante alt,714,222203,u24 km ou u16*10,km,CANDIDATO MUDO,714 NO DATA,VW genérico,isolado só log
+Quadrante serviço/ESI,714,222232/22222A/222243-224B,vários,km/dias,CANDIDATO MUDO,NO DATA default+sessão,OBDb/app,âncora quadrante manda
+Gateway/BCM,710,22F187/2222B8/222203/22108C,raw,-,SONDAGEM SÓ LOG 3.0.7,sem promoção,fora-da-caixa,allowlist headers
+ABS,713,22F187/2222B8/222203/22108C,raw,-,SONDAGEM SÓ LOG 3.0.7,sem promoção,fora-da-caixa,
+Direção/infotainment,712/773,22F187/2222B8/222203/22108C,raw,-,PROPOSTA SÓ LOG,sem raw ainda,fora-da-caixa,não implementado por ordem Rafael
+TP2.0 quadrante,dest0x17,setup+params+disconnect,raw CAN,-,SEM RESPOSTA ELM,setup sem canal 20/12,ediabaslib facto,exige adaptador raw CAN; não copiar
+TP2.0 motor/gateway/ABS/BCM,dest0x01/19/03/09,setup só,raw,-,PROPOSTA/SEM PROVA,0x01 sem resposta,DeepOBD facto,setup não é leitura km
+Óleo F45C,7E0,22F45C,byte-40,°C,REJEITADO NRC31,7F2231 20/12,candidato externo,
+Injetores desvio,7E0,221461-1464,s16/100,mg/str,REJEITADO NRC31,NRC31,CSV externo,10FF/1100/1104/1105 OBDb removidos sem prova
+Fuligem alt/óleo alt,7E0,22208C/2210A7,?,-,REMOVIDO SEM PROVA,0.8.13,OBDb,regra só código melhor
+AdBlue 395A-D/018B,7E0/7DF,22395A-D/018B,-,-,REJEITADO,inválido DFLA,candidato,
+Gasóleo volume quadrante,714,2222B0,u16 offset336/10,L,CANDIDATO SÓ LOG 3.0.10,sem raw DFLA (714 mudo até agora),OBDb/CarGeek quadrante VW (T-Roc/Passat/SEAT),facto protocolo; promoção só raw+quadrante repetível
+Autonomia quadrante,714,222294,u16 km?,km,CANDIDATO SÓ LOG 3.0.10,sem raw DFLA,OBDb/CarGeek quadrante VW,facto protocolo
+Gasóleo nível quadrante,714,222206,byte,L,CANDIDATO SÓ LOG (já sondado),sem raw DFLA,OBDb/CarGeek: 2206 byte L; Passat respondeu,714 mudo; não promover
+Gasóleo restante quadrante,714,22229A,u16/8,L,CANDIDATO SÓ LOG (já sondado),sem raw DFLA,OBDb/CarGeek 229A,facto protocolo
+Consumo médio quadrante,714,222299,u16/10,L/100,CANDIDATO SÓ LOG (já sondado),sem raw DFLA,OBDb/CarGeek 2299,facto protocolo
+Gasóleo nível motor F4,7E0,22F42F,PID2F encapsulado?,%,HIPÓTESE SÓ LOG 3.0.10,sem raw,padrão F4xx J1979-DA; PID2F NO DATA e 1008 NRC31 no DFLA,não promover sem raw+quadrante
+Odómetro TP2.0 alt,TP2.0 dest0x07,setup só,raw CAN,-,SONDAGEM SÓ LOG 3.0.10,sem resposta ainda,scirocco-dash GitHub: quadrante PQ em 0x07 noutro modelo; 0x17 já sem resposta,setup não é leitura km; só-leitura
+Odometro BCM,70E,22F187/2222B8/222203/22108C,raw,km,SONDAGEM SO-LOG 3.0.11,sem raw DFLA,hipotese modulo vizinho 09 resp=req+6A,facto protocolo; promocao so raw+quadrante repetivel
+Gasoleo volume vizinhos autonomia,7E0,22100A/221011/221012,raw,L?,SONDAGEM SO-LOG 3.0.11,sem raw,vizinhos 100C provado,hipotese etiquetada
+AdBlue autonomia vizinhos,7E0,221A6B/221A6D/221A6E/221A70/2229B0/2229B2,raw,km?,SONDAGEM SO-LOG 3.0.11,sem raw; 29B1 sem leitura,vizinhos 1A6C/29B1,hipotese etiquetada
+Espelhos F4xx caudal/binario/AdBlue,7E0,22F45E/22F462/22F463/22F485,PID encapsulado?,-,SONDAGEM SO-LOG 3.0.11,sem raw,padrao F4xx J1979-DA,cruzar sem repetir PID62 NO DATA
+Servico/ESI vizinhos quadrante,714,222245/222246/222247/222249/22224C/2222E0/2222E1,raw,km/dias?,SONDAGEM SO-LOG 3.0.11,714 mudo ate agora,vizinhos bloco ESI + autonomia 22E0 outro PQ,hipotese etiquetada
