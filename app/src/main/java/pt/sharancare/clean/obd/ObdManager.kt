@@ -79,6 +79,11 @@ data class ObdState(
     val anchorStaleDiffKm: Double? = null, // 3.0.11 âncora vs manual
     val closeConfirmationRequested: Boolean = false,
     val closing: Boolean = false,
+    // 3.0.12: varrimento módulos integrado (Módulos 2 0.2.0), só leitura.
+    val moduleScanBusy: Boolean = false,
+    val moduleScanProgress: String = "",
+    val moduleScanReport: ModuleScanReport? = null,
+    val moduleScanAtMs: Long = 0L,
 ) {
     val connected get() = conn == ConnState.LIGADO
     val tripAvgL100: Double? get() = Consumption.litresPer100(tripLitres, tripDistanceKm)
@@ -293,6 +298,58 @@ object ObdManager {
     /** Menu DPF ativo: leitura DPF mais frequente e DIDs extra; fora dele, ritmo lento. */
     /** Botão Ler erros (3.0): força próxima leitura 03/07/0A só-leitura. */
     fun requestDtcRead() { lastDtcMs = 0L; log("Leitura de erros pedida (só leitura)") }
+
+    private val moduleScanRunning = AtomicBoolean(false)
+    /** Varrimento 19 módulos integrado: usa a MESMA ligação/socket provados,
+     *  sob elmBatchLock (polling espera, nunca intercala). Só leitura:
+     *  ModuleScanAllowlist bloqueia 14/2E/31/27/VIN/ATH1; apagar com PIN
+     *  é futuro registado, NÃO implementado. No fim repõe initElm. */
+    fun requestModuleScan(): Boolean {
+        if (!state.connected || RelayServer.running) return false
+        if (!moduleScanRunning.compareAndSet(false, true)) return false
+        val gen = connGeneration.get()
+        updateState { it.copy(moduleScanBusy = true,
+            moduleScanProgress = "A varrer módulos (só leitura)…") }
+        log("Varrimento módulos pedido (integrado, só leitura)")
+        thread(name = "module-scan") {
+            try {
+                val report = withElmBatch(gen) {
+                    val transport = object : ModuleScanTransport {
+                        override fun command(cmd: String, timeoutMs: Long): String =
+                            this@ObdManager.command(cmd, timeoutMs)
+                    }
+                    val r = ModuleScanner(transport) { progress ->
+                        updateState { it.copy(moduleScanProgress = progress) }
+                    }.scanAll()
+                    // Repor ELM para monitorização normal (headers/ATAT2/bitmap).
+                    if (isCurrent(gen)) {
+                        try { initElm(gen) } catch (_: Exception) {}
+                        lastSampleMs = 0L; lastDpfMs = 0L; lastDtcMs = 0L
+                    }
+                    r
+                }
+                if (isCurrent(gen)) {
+                    val present = report.modules.count { it.present }
+                    val dtcTotal = report.modules.sumOf { it.dtcs.size }
+                    updateState { it.copy(moduleScanBusy = false,
+                        moduleScanReport = report,
+                        moduleScanAtMs = System.currentTimeMillis(),
+                        moduleScanProgress = "Varrimento concluído: $present/${report.modules.size} responderam · $dtcTotal DTC(s) · por validar no carro") }
+                    log("Varrimento módulos concluído: $present/${report.modules.size}, $dtcTotal DTC(s)")
+                    // Relatório completo (raw) no log técnico partilhável.
+                    report.toText().lines().forEach { log("[módulos] $it") }
+                    flushLog()
+                }
+            } catch (e: Exception) {
+                if (isCurrent(gen)) {
+                    updateState { it.copy(moduleScanBusy = false,
+                        moduleScanProgress = "Varrimento falhou: ${e.message}") }
+                    log("Varrimento módulos falhou: ${e.message}")
+                }
+            } finally { moduleScanRunning.set(false) }
+        }
+        return true
+    }
 
     fun setDpfMenuActive(active: Boolean) {
         if (active && !dpfMenuActive) { lastDpfMs = 0L; lastDpfSlowMs = 0L }

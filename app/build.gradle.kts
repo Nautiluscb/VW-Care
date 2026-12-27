@@ -20,11 +20,11 @@ android {
     buildToolsVersion = "35.0.0"
 
     defaultConfig {
-        applicationId = "pt.sharancare.v3"
+        applicationId = "pt.sharancare.v4"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "3.0.11"
+        versionCode = 1
+        versionName = "4.0"
     }
 
     signingConfigs {

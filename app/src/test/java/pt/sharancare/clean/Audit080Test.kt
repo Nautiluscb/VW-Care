@@ -15,8 +15,8 @@ class Audit080Test {
     @Test fun versionSingleSourceBuildConfig() {
         // Contrato: UI/relatórios/backups/migração usam BuildConfig;
         // este guard falha se Gradle e versão esperada divergirem.
-        assertEquals("3.0.11", BuildConfig.VERSION_NAME)
-        assertEquals(12, BuildConfig.VERSION_CODE)
+        assertEquals("4.0", BuildConfig.VERSION_NAME)
+        assertEquals(1, BuildConfig.VERSION_CODE)
         assertTrue(DataHealth.needsCheck(0, BuildConfig.VERSION_CODE, 1))
         assertFalse(DataHealth.needsCheck(BuildConfig.VERSION_CODE, BuildConfig.VERSION_CODE, 1))
     }

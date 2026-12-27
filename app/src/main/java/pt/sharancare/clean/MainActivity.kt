@@ -1955,6 +1955,7 @@ private fun DiagScreen(store: Store, settings: Settings, wide: Boolean = false,
     // compactos 2x2 no telemóvel com feedback visível imediato e
     // resultado claro mesmo sem ligação.
     val s = ObdManager.state
+    val context = LocalContext.current
     var showSensors by remember { mutableStateOf(false) }
     var chartId by remember { mutableStateOf<String?>(null) }
     var diagNote by remember { mutableStateOf("") }
@@ -2022,6 +2023,9 @@ private fun DiagScreen(store: Store, settings: Settings, wide: Boolean = false,
                 }
             }
         }
+    }
+    LaunchedEffect(s.moduleScanProgress, s.moduleScanBusy) {
+        if (s.moduleScanProgress.isNotEmpty()) diagNote = s.moduleScanProgress
     }
     // Resultado da leitura de erros pedida: nota clara ao chegar.
     LaunchedEffect(s.dtcs, s.connected, dtcPending) {
@@ -2291,6 +2295,21 @@ private fun DiagScreen(store: Store, settings: Settings, wide: Boolean = false,
                     diagNote = "A ler erros (só leitura)…"
                     ObdManager.requestDtcRead()
                 } } },
+            { m -> actionBtn("Módulos",
+                when {
+                    s.moduleScanBusy -> "A varrer…"
+                    !s.connected -> "Liga à ECU primeiro"
+                    else -> "19 módulos · só leitura"
+                }, m, s.moduleScanBusy) {
+                if (!s.connected) {
+                    diagNote = "Sem ligação à ECU — liga primeiro no interruptor ECU. Sem varrimento."
+                } else if (s.moduleScanBusy) {
+                    diagNote = s.moduleScanProgress.ifEmpty { "Varrimento já em curso…" }
+                } else if (ObdManager.requestModuleScan()) {
+                    diagNote = "A varrer módulos (só leitura, apagar bloqueado)…"
+                } else {
+                    diagNote = "Varrimento não arrancou (Relay ativo ou já em curso)."
+                } } },
             { m -> actionBtn("Preventivo",
                 if (preventiveBusy) "A analisar…" else "50 km ou agora", m,
                 preventiveBusy) { runPreventive("pedido") } },
@@ -2352,6 +2371,47 @@ private fun DiagScreen(store: Store, settings: Settings, wide: Boolean = false,
                     else "${s.dtcs.size} códigos · só leitura, nunca apagar",
                 color = Muted, fontSize = 12.sp,
                 modifier = Modifier.padding(top = 3.dp))
+        }
+        // 3.0.12: resultado módulos integrado (por validar no carro).
+        s.moduleScanReport?.let { report ->
+            Spacer(Modifier.height(10.dp))
+            val present = report.modules.filter { it.present }
+            CardBox(Modifier.fillMaxWidth(), alert = present.any { it.dtcs.isNotEmpty() },
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
+                Text("Módulos: ${present.size}/${report.modules.size} responderam" +
+                    if (report.motorControlOk) "" else " · motor sem resposta (resultados fracos)",
+                    color = SharanTheme.TextMain, fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold)
+                if (present.isEmpty())
+                    Text("Nenhum módulo respondeu com presença estrita — sem prova de ausência (TP2.0/sequência).",
+                        color = Amber, fontSize = 13.sp,
+                        modifier = Modifier.padding(top = 4.dp))
+                present.forEach { r ->
+                    Text("[${r.def.vag}] ${r.def.name}" +
+                        (r.part?.let { " · $it" } ?: "") +
+                        if (r.dtcs.isEmpty()) " · sem DTCs na resposta"
+                        else " · " + r.dtcs.joinToString(", ") { it.display },
+                        color = if (r.dtcs.isEmpty()) Green else Red,
+                        fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                    r.dtcs.forEach { d ->
+                        Text("  ${d.display} — ${d.statusText()}",
+                            color = Muted, fontSize = 12.sp)
+                    }
+                }
+                Text(report.filterNote + " Só leitura, nunca apagar (PIN futuro não implementado).",
+                    color = Muted, fontSize = 12.sp,
+                    modifier = Modifier.padding(top = 6.dp))
+                Button(onClick = {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "Sharan Care — varrimento módulos")
+                        putExtra(Intent.EXTRA_TEXT, report.toText())
+                    }
+                    context.startActivity(Intent.createChooser(send, "Partilhar varrimento"))
+                }, modifier = Modifier.padding(top = 8.dp)) {
+                    Text("Partilhar relatório completo (raw)")
+                }
+            }
         }
         if (preventive.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))

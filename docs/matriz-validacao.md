@@ -23,3 +23,8 @@ Detalhe completo em `sensores-dids.csv`.
 
 ## Rejeitado
 - F45C óleo, vários DIDs NRC 31, PID 62 binário NO DATA neste carro
+
+## 4.0 — varrimento de módulos (por validar)
+- 19 módulos PQ46 Tx/Rx, presença estrita por serviço, gateway 710 installation list 0401/0405 candidata (filtro só com pares fortes, senão varrimento completo)
+- Identificação F187/F189/F19E; DTC 19 02 FF→09→08 com decode J2012/FTB/status; raw completo no relatório
+- Validação pendente: dois varrimentos seguidos coincidentes e DTCs contra ferramenta de referência. Apagar erros bloqueado (PIN futuro registado, não implementado)

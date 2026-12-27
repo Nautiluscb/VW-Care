@@ -1,8 +1,7 @@
 # VwCare — arquitetura VAG (preparação, 2026-12-26)
 
 > Âmbito desta preparação: **só esta pasta GitHub**. A app instalada
-> continua **Sharan Care**, package `pt.sharancare.v3`, dados e
-> atualização por cima intactos. Nada publicado. Sem logo VW nem «7N»
+> continua **Sharan Care**, package `pt.sharancare.v4` (4.0, módulos integrados). Sem logo VW nem «7N»
 > nos layouts futuros do VwCare.
 
 ## Camadas
@@ -57,3 +56,6 @@ Até lá: nome visível, package, ficheiros Drive e dados **não mudam**.
 
 ## English summary
 Layered VAG architecture: adapter transport (Bluetooth Classic ELM327 working; BLE/Wi-Fi/USB interfaces planned), read-only protocol allowlist, engine/ECU profiles (EA288 DFLA validated, other VAG engines candidates only) and module separation. Nothing is promoted to a reading without repeatable raw + dashboard proof.
+
+## 4.0 (2026-12-27)
+Varrimento de módulos integrado no menu Diagnóstico (`domain/ModuleScan.kt`), mesma ligação ELM sob lock exclusivo, só-leitura com allowlist (apagar `14`, escrever `2E`, rotinas `31`, security `27` e VIN bloqueados). Por validar no carro.
